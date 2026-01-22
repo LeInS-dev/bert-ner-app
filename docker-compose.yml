@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  bert-ner-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bert-ner-app
+    ports:
+      - "8000:8000"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_RELOAD=false
+      - DEBUG=false
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+      - ENABLE_CACHE=true
+      - ENABLE_AUTH=false
+      - ENABLE_DATABASE=false
+    volumes:
+      # Mount model cache to persist downloaded models
+      - model-cache:/app/.cache/huggingface
+      # Mount logs directory (optional)
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - bert-ner-network
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: bert-ner-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - bert-ner-api
+    restart: unless-stopped
+    networks:
+      - bert-ner-network
+    profiles:
+      - with-nginx
+
+  # Optional: PostgreSQL database
+  postgres:
+    image: postgres:15-alpine
+    container_name: bert-ner-postgres
+    environment:
+      - POSTGRES_USER=ner_user
+      - POSTGRES_PASSWORD=ner_password
+      - POSTGRES_DB=bert_ner
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - bert-ner-network
+    profiles:
+      - with-database
+
+  # Optional: Redis cache
+  redis:
+    image: redis:7-alpine
+    container_name: bert-ner-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - bert-ner-network
+    profiles:
+      - with-cache
+
+volumes:
+  model-cache:
+    driver: local
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  bert-ner-network:
+    driver: bridge

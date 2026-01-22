@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERT NER - Named Entity Recognition</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="title-icon">🧠</span>
+                    BERT NER
+                </h1>
+                <p class="subtitle">Named Entity Recognition with BERT</p>
+            </div>
+            <div class="header-links">
+                <a href="/docs" target="_blank" class="header-link">API Docs</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h2>Input Text</h2>
+                    <div class="model-selector">
+                        <label for="model-select">Model:</label>
+                        <select id="model-select" class="select">
+                            <option value="bert-base">BERT Base</option>
+                            <option value="bert-large">BERT Large</option>
+                            <option value="roberta">RoBERTa</option>
+                            <option value="multilingual">Multilingual</option>
+                        </select>
+                    </div>
+                </div>
+
+                <textarea
+                    id="input-text"
+                    class="textarea"
+                    placeholder="Enter your text here...
+Example: El presidente de Estados Unidos, Joe Biden, se reunió en Washington con líderes de la NASA."
+                    rows="8"
+                ></textarea>
+
+                <div class="button-group">
+                    <button id="analyze-btn" class="btn btn-primary">
+                        <span class="btn-icon">✨</span>
+                        Analyze Text
+                    </button>
+                    <button id="clear-btn" class="btn btn-secondary">
+                        Clear
+                    </button>
+                    <button id="sample-btn" class="btn btn-secondary">
+                        Load Sample
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing text with BERT...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error" class="error hidden">
+                <div class="error-icon">⚠️</div>
+                <p id="error-message"></p>
+            </div>
+
+            <!-- Results Section -->
+            <section id="results" class="results-section hidden">
+                <div class="section-header">
+                    <h2>Results</h2>
+                    <div class="stats">
+                        <span class="stat">
+                            <span class="stat-label">Entities:</span>
+                            <span id="entity-count" class="stat-value">0</span>
+                        </span>
+                        <span class="stat">
+                            <span class="stat-label">Time:</span>
+                            <span id="processing-time" class="stat-value">0ms</span>
+                        </span>
+                        <span class="stat">
+                            <span class="stat-label">Model:</span>
+                            <span id="used-model" class="stat-value">-</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Highlighted Text -->
+                <div class="highlighted-text">
+                    <h3>Highlighted Text</h3>
+                    <div id="highlighted-content" class="highlighted-content"></div>
+                </div>
+
+                <!-- Entities List -->
+                <div class="entities-list">
+                    <h3>Extracted Entities</h3>
+                    <div id="entities-container" class="entities-container"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by BERT and FastAPI</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
